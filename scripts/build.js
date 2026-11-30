@@ -15,7 +15,8 @@ const filesToCopy = [
   'styles.css',
   'manifest.json',
   'sw.js',
-  'icon.svg'
+  'icon.svg',
+  'config.local.js'
 ];
 
 for (const file of filesToCopy) {
@@ -25,6 +26,12 @@ for (const file of filesToCopy) {
     fs.copyFileSync(src, dest);
     console.log(`Copied ${file} -> www/`);
   }
+}
+
+const configDest = path.join(outDir, 'config.local.js');
+if (!fs.existsSync(configDest)) {
+  fs.writeFileSync(configDest, 'window.CAPILARFLOW_AI_CONFIG = window.CAPILARFLOW_AI_CONFIG || {};\n');
+  console.log('Created empty www/config.local.js');
 }
 
 console.log('Build complete: Web assets synchronized to www/');

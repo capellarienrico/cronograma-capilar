@@ -93,6 +93,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initTimer();
   initIngredientAnalyzer();
   initDynamicCycle();
+  initDailyRoutine();
+  initSetCyclePosition();
+  initAiConsultant();
   initPwaSupport();
   renderPorositySelection();
   renderDashboard();
@@ -311,6 +314,14 @@ function renderDashboard() {
     dermatitisLastDateText.textContent = 'Último uso registrado: Nenhum ainda';
   }
 
+  // Render Roteiro Didático do Dia (5 Janelas)
+  renderDailyRoutine();
+
+  // Atualizar contexto do Consultor IA
+  if (typeof renderAiContextStrip === 'function') {
+    renderAiContextStrip();
+  }
+
   // Render Grid de 4 Semanas
   renderWeeksGrid(currentSchedule);
 }
@@ -325,8 +336,38 @@ function renderWeeksGrid(schedule) {
     const weekCard = document.createElement('div');
     weekCard.className = 'p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3';
     
+    // Ritmo explícito de 7 dias da semana: Lavar / Sem Lavar / Lavar / Sem Lavar / Lavar / Sem Lavar / Sem Lavar
+    const weekDays = [
+      { dayNum: 1, isRest: false, step: weekSteps[0], washIdx: 0 },
+      { dayNum: 2, isRest: true, label: 'Day After', desc: 'NÃO lavar. Não molhar a raiz; touca de cetim à noite.' },
+      { dayNum: 3, isRest: false, step: weekSteps[1], washIdx: 1 },
+      { dayNum: 4, isRest: true, label: 'Day After', desc: 'NÃO lavar. Se pontas secas, 1 gota de Oil Light.' },
+      { dayNum: 5, isRest: false, step: weekSteps[2], washIdx: 2 },
+      { dayNum: 6, isRest: true, label: 'Day After', desc: 'NÃO lavar. Descanso do couro cabeludo.' },
+      { dayNum: 7, isRest: true, label: 'Descanso', desc: 'NÃO lavar (ou Lavagem Simples só se suou muito).' }
+    ];
+
     let stepsHtml = '';
-    weekSteps.forEach((step, idx) => {
+    weekDays.forEach(item => {
+      if (item.isRest) {
+        stepsHtml += `
+          <div class="p-2.5 rounded-lg border border-dashed border-slate-300 bg-slate-100/70 flex flex-col justify-between gap-1.5 cursor-pointer hover:bg-slate-100 transition" onclick="previewRestDayRoutine()" title="Ver o que fazer no Dia Sem Lavagem">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold text-slate-500 uppercase">Dia ${item.dayNum}</span>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Sem Lavagem</span>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-snug">${item.desc}</p>
+            <div class="text-[10px] text-slate-400 pt-1 border-t border-slate-200/70 flex items-center justify-between">
+              <span>${item.label}</span>
+              <span class="text-slate-600 font-medium">Ver 5 janelas</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const step = item.step;
+      const idx = item.washIdx;
       const overallIndex = (w - 1) * 3 + idx;
       const isDone = overallIndex < appState.currentStepIndex;
       const isCurrent = overallIndex === appState.currentStepIndex;
@@ -343,24 +384,27 @@ function renderWeeksGrid(schedule) {
 
       let statusBadge = '';
       if (isDone) {
-        statusBadge = `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200"><i data-lucide="check" class="w-3 h-3"></i> Concluído</span>`;
+        statusBadge = `<span class="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200"><i data-lucide="check" class="w-3 h-3"></i> Feito</span>`;
       } else if (isCurrent) {
-        statusBadge = `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md border border-brand-200 animate-pulse"><i data-lucide="arrow-right" class="w-3 h-3"></i> Próximo</span>`;
+        statusBadge = `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded border border-brand-200 animate-pulse"><i data-lucide="arrow-right" class="w-3 h-3"></i> Próximo</span>`;
       } else {
-        statusBadge = `<span class="text-[11px] font-medium text-slate-400">Pendente</span>`;
+        statusBadge = `<span class="text-[10px] font-medium text-slate-400">Pendente</span>`;
       }
 
       stepsHtml += `
-        <div class="step-item p-3 rounded-lg border bg-white ${isCurrent ? 'ring-2 ring-brand-500 shadow-sm' : 'border-slate-200'} flex flex-col justify-between gap-2" onclick="openLogCareModalWithStep('${step.type}', ${overallIndex})">
-          <div class="flex items-center justify-between">
-            <span class="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded border ${colorClass}">
-              <i data-lucide="${icon}" class="w-3.5 h-3.5"></i> ${step.type}
-            </span>
+        <div class="step-item p-2.5 rounded-lg border bg-white ${isCurrent ? 'ring-2 ring-brand-500 shadow-sm' : 'border-slate-200'} flex flex-col justify-between gap-1.5 cursor-pointer" onclick="openLogCareModalWithStep('${step.type}', ${overallIndex})">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-bold text-slate-400 uppercase">Dia ${item.dayNum}</span>
             ${statusBadge}
           </div>
-          <p class="text-xs text-slate-600 line-clamp-2">${step.desc}</p>
+          <div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded border ${colorClass}">
+              <i data-lucide="${icon}" class="w-3 h-3"></i> ${step.type}
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-600 line-clamp-2 leading-snug">${step.desc}</p>
           <div class="text-[10px] text-slate-400 flex items-center justify-between pt-1 border-t border-slate-100">
-            <span>Lavagem ${idx + 1} da sem.</span>
+            <span>Lavagem ${idx + 1}</span>
             <span class="text-brand-600 font-medium hover:underline flex items-center gap-0.5">
               Registrar <i data-lucide="chevron-right" class="w-3 h-3"></i>
             </span>
@@ -372,12 +416,12 @@ function renderWeeksGrid(schedule) {
     weekCard.innerHTML = `
       <div class="flex items-center justify-between">
         <h4 class="text-xs font-bold text-slate-700 flex items-center gap-2">
-          <span>Semana ${w}</span>
+          <span>Semana ${w} (7 dias)</span>
           ${w === 2 || w === 4 ? '<span class="text-[10px] text-purple-700 bg-purple-50 border border-purple-200 px-1.5 py-0.2 rounded font-normal">Semana de Reconstrução / Acidificação</span>' : ''}
         </h4>
-        <span class="text-[11px] text-slate-500">3 tratamentos</span>
+        <span class="text-[11px] text-slate-500">3 lavagens + 4 dias sem lavagem</span>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
         ${stepsHtml}
       </div>
     `;
@@ -387,6 +431,14 @@ function renderWeeksGrid(schedule) {
 
   lucide.createIcons();
 }
+
+window.previewRestDayRoutine = function() {
+  dailyViewModeOverride = 'rest';
+  renderDailyRoutine();
+  const card = document.getElementById('dailyRoutineCard');
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast('Mostrando o roteiro de 5 janelas para Dia Sem Lavagem.');
+};
 
 // Modais e Ações
 function initModals() {
@@ -448,10 +500,14 @@ function initModals() {
 
   // Botões de abertura
   document.getElementById('btnQuickLog').addEventListener('click', () => openDefaultLogModal());
-  document.getElementById('btnMarkDoneNow').addEventListener('click', () => openDefaultLogModal());
-  document.getElementById('btnCustomWash').addEventListener('click', () => {
-    openLogCareModalWithStep('Lavagem Simples', null);
-  });
+  const btnMarkDoneNow = document.getElementById('btnMarkDoneNow');
+  if (btnMarkDoneNow) btnMarkDoneNow.addEventListener('click', () => openDefaultLogModal());
+  const btnCustomWash = document.getElementById('btnCustomWash');
+  if (btnCustomWash) {
+    btnCustomWash.addEventListener('click', () => {
+      openLogCareModalWithStep('Lavagem Simples', null);
+    });
+  }
   document.getElementById('btnOpenAddProductModal').addEventListener('click', () => {
     modalProd.classList.remove('hidden');
     lucide.createIcons();
@@ -1962,3 +2018,963 @@ function calculateDynamicNextStep(lastAction, feeling) {
   return result;
 }
 
+
+// ============================================================================
+// ROTEIRO DIDÁTICO DO DIA (5 JANELAS: PRÉ / SHAMPOO / MÁSCARA / CONDICIONAR / PÓS)
+// ============================================================================
+
+let dailyViewModeOverride = null; // null = auto ('wash' | 'rest')
+let dailyAnticaspaOverride = null; // null = auto
+let dailyAcidifierOverride = null; // null = auto
+
+function getDaysSince(dateStr) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr.includes('T') ? dateStr : `${dateStr}T12:00`);
+  if (isNaN(d.getTime())) return null;
+  return Math.max(0, Math.floor((new Date() - d) / (1000 * 60 * 60 * 24)));
+}
+
+function initDailyRoutine() {
+  const btnWash = document.getElementById('btnDayModeWash');
+  const btnRest = document.getElementById('btnDayModeRest');
+  const chkAnticaspa = document.getElementById('chkDailyAnticaspa');
+  const chkAcidifier = document.getElementById('chkDailyAcidifier');
+
+  if (btnWash) {
+    btnWash.addEventListener('click', () => {
+      dailyViewModeOverride = 'wash';
+      renderDailyRoutine();
+    });
+  }
+  if (btnRest) {
+    btnRest.addEventListener('click', () => {
+      dailyViewModeOverride = 'rest';
+      renderDailyRoutine();
+    });
+  }
+  if (chkAnticaspa) {
+    chkAnticaspa.addEventListener('change', () => {
+      dailyAnticaspaOverride = chkAnticaspa.checked;
+      renderDailyRoutine();
+    });
+  }
+  if (chkAcidifier) {
+    chkAcidifier.addEventListener('change', () => {
+      dailyAcidifierOverride = chkAcidifier.checked;
+      renderDailyRoutine();
+    });
+  }
+
+  const btnSaveChecklist = document.getElementById('btnSaveDailyChecklist');
+  if (btnSaveChecklist) {
+    btnSaveChecklist.addEventListener('click', saveDailyChecklist);
+  }
+
+  const btnEditCustomToday = document.getElementById('btnEditCustomToday');
+  if (btnEditCustomToday) {
+    btnEditCustomToday.addEventListener('click', () => openDefaultLogModal());
+  }
+}
+
+function renderDailyRoutine() {
+  const grid = document.getElementById('dailyWindowsGrid');
+  if (!grid) return;
+
+  const currentSchedule = SCHEDULE_TEMPLATES[appState.porosity] || SCHEDULE_TEMPLATES.alta;
+  const currentStep = currentSchedule[appState.currentStepIndex] || currentSchedule[0];
+  const isDynamic = !!appState.customNextStep;
+  const effectiveType = isDynamic ? appState.customNextStep.type : currentStep.type;
+  const effectiveDesc = isDynamic ? appState.customNextStep.desc : currentStep.desc;
+
+  const daysSinceWash = appState.history.length > 0 ? getDaysSince(appState.history[0].date) : null;
+  const daysSinceAnticaspa = getDaysSince(appState.lastDermatitisDate);
+
+  // Auto-decisão: se lavou ontem (1), hoje é Dia Sem Lavagem (Day After).
+  // Se acabou de registrar hoje (0), já mostra a PRÓXIMA etapa prevista direto!
+  const autoMode = (daysSinceWash === 1) ? 'rest' : 'wash';
+  const dailyViewMode = dailyViewModeOverride !== null ? dailyViewModeOverride : autoMode;
+
+  // Auto-decisão para Anticaspa e Acidificante
+  const autoAnticaspa = daysSinceAnticaspa === null || daysSinceAnticaspa >= 3;
+  const useAnticaspa = dailyAnticaspaOverride !== null ? dailyAnticaspaOverride : autoAnticaspa;
+
+  const descLower = (effectiveDesc || '').toLowerCase();
+  const autoAcidifier = effectiveType === 'Acidificação' ||
+    effectiveType === 'Reconstrução' ||
+    descLower.includes('acidificante') ||
+    descLower.includes('k.pro') ||
+    (isDynamic && !!appState.customNextStep.suggestAcidifier);
+  const useAcidifier = dailyAcidifierOverride !== null ? dailyAcidifierOverride : autoAcidifier;
+
+  // Atualizar controles da UI
+  const btnWash = document.getElementById('btnDayModeWash');
+  const btnRest = document.getElementById('btnDayModeRest');
+  const wrapAnticaspa = document.getElementById('wrapToggleAnticaspa');
+  const wrapAcidifier = document.getElementById('wrapToggleAcidifier');
+  const chkAnticaspa = document.getElementById('chkDailyAnticaspa');
+  const chkAcidifier = document.getElementById('chkDailyAcidifier');
+  const modeBadge = document.getElementById('dailyRoutineModeBadge');
+  const subtitle = document.getElementById('dailyRoutineSubtitle');
+  const alertText = document.getElementById('dailyRoutineAlertText');
+
+  if (btnWash && btnRest) {
+    if (dailyViewMode === 'wash') {
+      btnWash.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition';
+      btnRest.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+    } else {
+      btnRest.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition';
+      btnWash.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+    }
+  }
+
+  if (chkAnticaspa) chkAnticaspa.checked = useAnticaspa;
+  if (chkAcidifier) chkAcidifier.checked = useAcidifier;
+  if (wrapAnticaspa) wrapAnticaspa.classList.toggle('hidden', dailyViewMode === 'rest');
+  if (wrapAcidifier) wrapAcidifier.classList.toggle('hidden', dailyViewMode === 'rest');
+
+  let windows = [];
+
+  if (dailyViewMode === 'rest') {
+    if (modeBadge) {
+      modeBadge.textContent = autoMode === 'rest'
+        ? 'HOJE NÃO LAVA • Dia Sem Lavagem (Day After)'
+        : 'Dia Sem Lavagem (Day After)';
+      modeBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 border border-slate-300';
+    }
+    if (subtitle) {
+      subtitle.textContent = 'Hoje é dia de descanso do couro cabeludo. Veja exatamente o que NÃO fazer e como manter os cachos.';
+    }
+
+    windows = [
+      {
+        num: '1',
+        label: 'Pré',
+        status: 'NÃO FAZER',
+        statusType: 'skip',
+        product: 'Nenhum produto',
+        text: 'Hoje não há lavagem. Não aplique óleo de pré-poo nem molhe os fios no banho.'
+      },
+      {
+        num: '2',
+        label: 'Shampoo',
+        status: 'NÃO FAZER',
+        statusType: 'skip',
+        product: 'Couro cabeludo seco',
+        text: 'Lavar todo dia resseca o fio fino 2C/3A. Mantenha a raiz seca (use touca plástica no banho se precisar).'
+      },
+      {
+        num: '3',
+        label: 'Máscara',
+        status: 'NÃO FAZER',
+        statusType: 'skip',
+        product: 'Aguardar próxima lavagem',
+        text: 'Não aplique máscara no cabelo seco nem molhe para tratar hoje.'
+      },
+      {
+        num: '4',
+        label: 'Condicionar',
+        status: 'NÃO FAZER',
+        statusType: 'skip',
+        product: 'Zero acúmulo',
+        text: 'Não passe condicionador nem creme pesado no Day After para não murchar ou causar dermatite.'
+      },
+      {
+        num: '5',
+        label: 'Pós / Noite',
+        status: 'OPCIONAL',
+        statusType: 'optional',
+        product: '1 gota Oil Reflections Light + Touca de Cetim',
+        text: 'Se as pontas estiverem secas, espalhe apenas 1 gota do Óleo Light nas mãos e amasse as pontas. Durma com Touca de Cetim.'
+      }
+    ];
+  } else {
+    if (modeBadge) {
+      modeBadge.textContent = `Dia de Lavar • ${effectiveType}`;
+      modeBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+    }
+    if (subtitle) {
+      subtitle.textContent = `Ordem exata no banho para hoje (${effectiveType}). Siga de 1 a 5 sem pular ou duplicar etapas.`;
+    }
+
+    // 1. PRÉ
+    const preWindow = useAnticaspa
+      ? {
+          num: '1',
+          label: 'Pré',
+          status: 'FAZER',
+          statusType: 'do',
+          product: 'Óleo de Semente de Uva Farmax',
+          text: '15 min ANTES do banho, com o cabelo seco, aplique 4 a 6 gotas do meio às pontas. Protege o fio fino do shampoo anticaspa.'
+        }
+      : {
+          num: '1',
+          label: 'Pré',
+          status: 'OPCIONAL',
+          statusType: 'optional',
+          product: 'Óleo de Uva Farmax (4 gotas)',
+          text: 'Como hoje não é dia de shampoo anticaspa forte, o pré-poo é opcional. Faça apenas se sentir as pontas ásperas.'
+        };
+
+    // 2. SHAMPOO
+    const shampooWindow = useAnticaspa
+      ? {
+          num: '2',
+          label: 'Shampoo',
+          status: 'FAZER',
+          statusType: 'do',
+          product: 'Dercos DS ou Cetoconazol 2%',
+          text: 'Aplique SÓ na raiz (couro cabeludo) massageando com a polpa dos dedos. Deixe agir 3 min no timer e enxágue bem.'
+        }
+      : {
+          num: '2',
+          label: 'Shampoo',
+          status: 'FAZER',
+          statusType: 'do',
+          product: 'Shampoo Suave / Equilibrado',
+          text: 'Aplique SÓ na raiz com movimentos suaves para limpar a oleosidade sem agredir as pontas. Enxágue 100%.'
+        };
+
+    // 3. MÁSCARA
+    let maskWindow;
+    if (effectiveType === 'Hidratação') {
+      maskWindow = {
+        num: '3',
+        label: 'Máscara',
+        status: 'FAZER',
+        statusType: 'do',
+        product: 'Wella Elements Renewing',
+        text: 'Tire o excesso de água com a toalha de microfibra. Passe 1 espátula rasa a 3 dedos da raiz, pause 3–5 min e enxágue 100%.'
+      };
+    } else if (effectiveType === 'Nutrição') {
+      maskWindow = {
+        num: '3',
+        label: 'Máscara',
+        status: 'FAZER',
+        statusType: 'do',
+        product: 'Wella Oil Reflections Reboost',
+        text: 'Tire o excesso de água com microfibra. Passe dose pequena (1 moeda) a 3 dedos da raiz, pause 5 min e enxágue 100% para não pesar.'
+      };
+    } else if (effectiveType === 'Reconstrução') {
+      maskWindow = {
+        num: '3',
+        label: 'Máscara',
+        status: 'FAZER',
+        statusType: 'do',
+        product: "L'Oréal Gold Quinoa & Protein",
+        text: 'Tire o excesso de água com microfibra. Aplique 1 espátula rasa só no comprimento/pontas, pause 3–5 min e enxágue 100%.'
+      };
+    } else if (effectiveType === 'Acidificação') {
+      maskWindow = {
+        num: '3',
+        label: 'Máscara',
+        status: 'OPCIONAL',
+        statusType: 'optional',
+        product: 'Wella Elements (2 min rápido)',
+        text: 'Se o foco hoje for só selar com Acidificante K.Pro, você pode pular a máscara ou usar 1/2 espátula de Wella Elements por 2 min.'
+      };
+    } else {
+      maskWindow = {
+        num: '3',
+        label: 'Máscara',
+        status: 'NÃO FAZER',
+        statusType: 'skip',
+        product: 'Lavagem Simples de Manutenção',
+        text: 'Hoje é lavagem simples: não precisa usar máscara de tratamento.'
+      };
+    }
+
+    // 4. CONDICIONAR
+    let condWindow;
+    if (useAcidifier) {
+      condWindow = {
+        num: '4',
+        label: 'Condicionar',
+        status: 'FAZER ACIDIFICANTE',
+        statusType: 'do',
+        product: 'K.Pro pH Balancer (Substitui)',
+        text: 'NÃO use condicionador comum! Após enxaguar a máscara, aplique o Acidificante K.Pro por 3 min e enxágue. Ele já sela 100%.'
+      };
+    } else if (effectiveType === 'Lavagem Simples') {
+      condWindow = {
+        num: '4',
+        label: 'Condicionar',
+        status: 'FAZER',
+        statusType: 'do',
+        product: 'Condicionador Leve nas Pontas',
+        text: 'Como não usou máscara nem acidificante hoje, passe condicionador leve só nas pontas por 1 min e enxágue tudo.'
+      };
+    } else {
+      condWindow = {
+        num: '4',
+        label: 'Condicionar',
+        status: 'NÃO FAZER',
+        statusType: 'skip',
+        product: 'Dispensado hoje',
+        text: 'NÃO use condicionador! Suas máscaras Wella/L\'Oréal já fecham e condicionam o fio fino; condicionador extra pesa e murcha.'
+      };
+    }
+
+    // 5. PÓS
+    const posWindow = {
+      num: '5',
+      label: 'Pós',
+      status: 'FAZER',
+      statusType: 'do',
+      product: 'Lowell Bioplastia + 1 gota Oil Light',
+      text: 'Aperte na microfibra (sem esfregar). Passe meia moeda de Lowell Bioplastia amassando as ondas + 1 gota de Oil Light. Seque a raiz antes de dormir!'
+    };
+
+    windows = [preWindow, shampooWindow, maskWindow, condWindow, posWindow];
+  }
+
+  // Atualizar Veredicto ("Devo lavar hoje?")
+  const verdictBanner = document.getElementById('dailyWashVerdictBanner');
+  const verdictIcon = document.getElementById('dailyWashVerdictIcon');
+  const verdictTitle = document.getElementById('dailyWashVerdictTitle');
+  const verdictReason = document.getElementById('dailyWashVerdictReason');
+  const btnSaveText = document.getElementById('btnSaveDailyChecklistText');
+
+  if (verdictBanner && verdictTitle && verdictReason) {
+    if (dailyViewMode === 'rest') {
+      verdictBanner.className = 'rounded-xl p-3.5 sm:p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-amber-50/70 border-amber-200';
+      if (verdictIcon) verdictIcon.className = 'w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5';
+      verdictTitle.className = 'text-sm sm:text-base font-bold text-amber-950';
+      verdictTitle.textContent = 'NÃO, hoje não é dia de lavar o cabelo (Day After)';
+      verdictReason.className = 'text-xs text-amber-900 mt-0.5';
+      verdictReason.textContent = daysSinceWash === 0
+        ? 'Você já registrou uma lavagem hoje. Mantenha a raiz seca; se fizer algo nas pontas, marque abaixo e salve.'
+        : (daysSinceWash === 1
+            ? 'Você lavou ontem. Lavar todo dia resseca o fio fino 2C/3A. Só lave hoje se suou muito (clique em "Vou Lavar Hoje").'
+            : 'Modo Dia Sem Lavagem selecionado. Marque abaixo se aplicou algo nas pontas.');
+      if (btnSaveText) btnSaveText.textContent = 'Confirmar Dia Sem Lavagem';
+    } else {
+      verdictBanner.className = 'rounded-xl p-3.5 sm:p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emerald-50 border-emerald-200';
+      if (verdictIcon) verdictIcon.className = 'w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5';
+      verdictTitle.className = 'text-sm sm:text-base font-bold text-emerald-950';
+      if (daysSinceWash === 0) {
+        verdictTitle.textContent = `✅ Lavagem de hoje registrada! Próxima etapa: ${effectiveType}`;
+        verdictReason.className = 'text-xs text-emerald-800 mt-0.5';
+        verdictReason.textContent = 'Abaixo já está o roteiro da sua PRÓXIMA lavagem (prevista para daqui a ~2 dias). Para ver os cuidados de Day After de hoje, clique em "Dia Sem Lavagem".';
+      } else {
+        verdictTitle.textContent = `SIM, hoje é dia de lavar (${effectiveType})`;
+        verdictReason.className = 'text-xs text-emerald-800 mt-0.5';
+        verdictReason.textContent = daysSinceWash === null
+          ? 'Você ainda não tem lavagem registrada. Siga as 5 janelas abaixo, marque o que fez e clique em salvar.'
+          : `Última lavagem foi há ${daysSinceWash} dia(s). Marque abaixo as etapas que você realmente fez no banho e salve.`;
+      }
+      if (btnSaveText) btnSaveText.textContent = 'Registrar Etapas Feitas Hoje';
+    }
+  }
+
+  // Renderizar as 5 janelas com checkbox "Fiz esta etapa"
+  const windowKeys = ['pre', 'shampoo', 'mascara', 'condicionar', 'pos'];
+  grid.innerHTML = '';
+  windows.forEach((win, i) => {
+    const winKey = windowKeys[i] || `w${i}`;
+    let cardBorder = 'border-slate-200 bg-slate-50/60';
+    let badgeClass = 'bg-slate-200 text-slate-700';
+    let numBg = 'bg-slate-500 text-white';
+
+    if (win.statusType === 'do') {
+      cardBorder = 'border-emerald-200 bg-emerald-50/40';
+      badgeClass = 'bg-emerald-600 text-white';
+      numBg = 'bg-emerald-600 text-white';
+    } else if (win.statusType === 'optional') {
+      cardBorder = 'border-amber-200 bg-amber-50/40';
+      badgeClass = 'bg-amber-100 text-amber-800 border border-amber-300';
+      numBg = 'bg-amber-500 text-white';
+    } else {
+      cardBorder = 'border-slate-200 bg-slate-100/60 opacity-90';
+      badgeClass = 'bg-rose-100 text-rose-700 border border-rose-200';
+      numBg = 'bg-slate-400 text-white';
+    }
+
+    const defaultChecked = win.statusType === 'do' ? 'checked' : '';
+
+    const el = document.createElement('div');
+    el.className = `rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 ${cardBorder}`;
+    el.innerHTML = `
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
+            <span class="w-5 h-5 rounded-full ${numBg} text-[11px] flex items-center justify-center font-bold shrink-0">${win.num}</span>
+            ${win.label}
+          </span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeClass} whitespace-nowrap">${win.status}</span>
+        </div>
+        <div class="text-[11px] font-semibold text-slate-800 leading-snug">${win.product}</div>
+        <p class="text-[11px] text-slate-600 leading-relaxed">${win.text}</p>
+      </div>
+      <label class="pt-2 border-t border-slate-200/70 flex items-center gap-2 text-[11px] font-semibold text-slate-700 cursor-pointer select-none">
+        <input type="checkbox" class="daily-window-chk rounded text-brand-600 focus:ring-brand-500" data-window-key="${winKey}" data-window-label="${win.label}" ${defaultChecked}>
+        <span>Fiz esta etapa</span>
+      </label>
+    `;
+    grid.appendChild(el);
+  });
+
+  // Atualizar alerta de intervalo
+  if (alertText) {
+    const parts = [];
+    if (daysSinceWash === null) {
+      parts.push('Você ainda não registrou nenhuma lavagem. Clique em <strong>Marcar como Feito Hoje</strong> após o banho para o app acompanhar os intervalos.');
+    } else if (daysSinceWash === 0) {
+      parts.push('<strong>Você já registrou uma lavagem hoje.</strong> Se já lavou, mude acima para <em>Dia Sem Lavagem</em> para ver os cuidados de Day After.');
+    } else if (daysSinceWash >= 4) {
+      parts.push(`<strong>Atenção:</strong> Você está há <strong>${daysSinceWash} dias</strong> sem lavar o cabelo. Para controlar a dermatite seborreica, o ideal hoje é lavar com <strong>Shampoo Anticaspa</strong> (já marcado acima!) + Pré-poo nas pontas.`);
+    } else {
+      parts.push(`Última lavagem há <strong>${daysSinceWash} dia(s)</strong>.`);
+    }
+
+    if (daysSinceAnticaspa !== null && daysSinceAnticaspa >= 3 && dailyViewMode === 'wash') {
+      parts.push(`Último anticaspa foi há <strong>${daysSinceAnticaspa} dias</strong> — recomendado usar hoje.`);
+    }
+    alertText.innerHTML = parts.join(' ');
+  }
+
+  lucide.createIcons();
+}
+
+function saveDailyChecklist() {
+  const checkedBoxes = Array.from(document.querySelectorAll('.daily-window-chk:checked'));
+  const checkedKeys = checkedBoxes.map(el => el.dataset.windowKey);
+  const checkedLabels = checkedBoxes.map(el => el.dataset.windowLabel);
+
+  const daysSinceWash = appState.history.length > 0 ? getDaysSince(appState.history[0].date) : null;
+  const autoMode = (daysSinceWash !== null && daysSinceWash <= 1) ? 'rest' : 'wash';
+  const activeMode = dailyViewModeOverride !== null ? dailyViewModeOverride : autoMode;
+
+  const feelingEl = document.getElementById('selectDailyFeeling');
+  const feeling = feelingEl ? feelingEl.value : 'normal';
+
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const dateStr = `${y}-${m}-${d}`;
+  const timeStr = now.toTimeString().slice(0, 5);
+
+  if (activeMode === 'rest' && !checkedKeys.includes('shampoo') && !checkedKeys.includes('mascara')) {
+    showToast(checkedLabels.length > 0
+      ? `Day After confirmado (${checkedLabels.join(', ')}). Sem lavagem hoje!`
+      : 'Day After confirmado! Couro cabeludo descansando hoje.');
+    return;
+  }
+
+  const currentSchedule = SCHEDULE_TEMPLATES[appState.porosity] || SCHEDULE_TEMPLATES.alta;
+  const currentStep = currentSchedule[appState.currentStepIndex] || currentSchedule[0];
+  const isDynamic = !!appState.customNextStep;
+  const plannedType = isDynamic ? appState.customNextStep.type : currentStep.type;
+
+  const chkAnticaspa = document.getElementById('chkDailyAnticaspa');
+  const chkAcidifier = document.getElementById('chkDailyAcidifier');
+  const usedAnticaspa = checkedKeys.includes('shampoo') && !!(chkAnticaspa && chkAnticaspa.checked);
+  const usedAcidifier = checkedKeys.includes('condicionar') && !!(chkAcidifier && chkAcidifier.checked);
+  const didPre = checkedKeys.includes('pre');
+  const didMask = checkedKeys.includes('mascara');
+
+  const loggedType = didMask ? plannedType : (usedAcidifier ? 'Acidificação' : 'Lavagem Simples');
+
+  const logEntry = {
+    id: `daily_${Date.now()}`,
+    date: dateStr,
+    time: timeStr,
+    type: loggedType,
+    products: checkedLabels.length > 0 ? `Etapas feitas: ${checkedLabels.join(' → ')}` : 'Lavagem registrada',
+    notes: checkedLabels.length > 0
+      ? `Check-in diário das 5 janelas: ${checkedLabels.join(', ')}.`
+      : 'Registrado pelo roteiro diário.',
+    feeling,
+    isDermatitis: usedAnticaspa,
+    isPrePoo: didPre,
+    isAcidifier: usedAcidifier
+  };
+
+  appState.history.unshift(logEntry);
+  if (usedAnticaspa) {
+    appState.lastDermatitisDate = `${dateStr}T${timeStr}:00`;
+  }
+
+  if (didMask) {
+    if (isDynamic) {
+      appState.customNextStep = null;
+    } else {
+      appState.currentStepIndex = (appState.currentStepIndex + 1) % 12;
+    }
+  }
+
+  dailyViewModeOverride = null;
+  dailyAnticaspaOverride = null;
+  dailyAcidifierOverride = null;
+
+  saveState();
+  renderDashboard();
+  renderHistory();
+  showToast(`Salvo! Etapas registradas: ${checkedLabels.join(', ') || loggedType}.`);
+}
+
+// ============================================================================
+// CONSULTOR CAPILAR IA (GEMINI API + MOTOR OFFLINE INTELIGENTE)
+// ============================================================================
+
+const AI_KEY_STORAGE = 'capilarflow_gemini_api_key';
+const AI_MODEL_STORAGE = 'capilarflow_gemini_model';
+const AI_CHAT_STORAGE = 'capilarflow_ai_chat_v1';
+
+function getEffectiveAiConfig() {
+  const defaultCfg = window.CAPILARFLOW_AI_CONFIG || {};
+  const storedKey = (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
+  let storedModel = (localStorage.getItem(AI_MODEL_STORAGE) || '').trim();
+  if (storedModel === 'gemini-2.5-flash' || storedModel === 'gemini-2.0-flash') {
+    storedModel = 'gemini-3.8-flash';
+    localStorage.setItem(AI_MODEL_STORAGE, storedModel);
+  }
+  return {
+    apiKey: storedKey || (defaultCfg.geminiApiKey || '').trim(),
+    model: storedModel || defaultCfg.geminiModel || 'gemini-3.8-flash',
+    isDefaultPreset: !storedKey && !!(defaultCfg.geminiApiKey || '').trim()
+  };
+}
+
+let aiChatHistory = [];
+
+function initAiConsultant() {
+  const btnToggleSettings = document.getElementById('btnToggleAiSettings');
+  const settingsPanel = document.getElementById('aiSettingsPanel');
+  const inputKey = document.getElementById('inputGeminiApiKey');
+  const selectModel = document.getElementById('selectGeminiModel');
+  const btnSaveKey = document.getElementById('btnSaveAiKey');
+  const btnClearKey = document.getElementById('btnClearAiKey');
+  const btnClearChat = document.getElementById('btnClearAiChat');
+  const chatForm = document.getElementById('aiChatForm');
+  const chatInput = document.getElementById('aiChatInput');
+
+  const cfg = getEffectiveAiConfig();
+  if (inputKey) inputKey.value = localStorage.getItem(AI_KEY_STORAGE) || '';
+  if (selectModel) selectModel.value = cfg.model;
+
+  try {
+    const rawChat = localStorage.getItem(AI_CHAT_STORAGE);
+    if (rawChat) aiChatHistory = JSON.parse(rawChat);
+  } catch (e) {
+    aiChatHistory = [];
+  }
+
+  if (aiChatHistory.length === 0) {
+    aiChatHistory = [
+      {
+        role: 'assistant',
+        text: 'Olá! Sou o Consultor Capilar do CapilarFlow. Já estou vendo seu perfil (2C/3A fino, raiz mista/dermatite), sua porosidade e seu histórico.\n\nPode me perguntar situações reais como: "Fiquei 5 dias sem lavar o cabelo, como continuo?" ou "Minha raiz está coçando hoje".'
+      }
+    ];
+  }
+
+  updateAiModeBadge();
+  renderAiContextStrip();
+  renderAiMessages();
+
+  if (btnToggleSettings && settingsPanel) {
+    btnToggleSettings.addEventListener('click', () => {
+      settingsPanel.classList.toggle('hidden');
+    });
+  }
+
+  if (btnSaveKey) {
+    btnSaveKey.addEventListener('click', () => {
+      const key = (inputKey ? inputKey.value : '').trim();
+      const model = selectModel ? selectModel.value : 'gemini-3.8-flash';
+      if (!key) {
+        showToast('Cole uma chave API válida ou clique em Usar Offline.');
+        return;
+      }
+      localStorage.setItem(AI_KEY_STORAGE, key);
+      localStorage.setItem(AI_MODEL_STORAGE, model);
+      updateAiModeBadge();
+      if (settingsPanel) settingsPanel.classList.add('hidden');
+      showToast('Chave Gemini salva! LLM conectada.');
+    });
+  }
+
+  if (btnClearKey) {
+    btnClearKey.addEventListener('click', () => {
+      localStorage.removeItem(AI_KEY_STORAGE);
+      localStorage.removeItem(AI_MODEL_STORAGE);
+      if (inputKey) inputKey.value = '';
+      if (selectModel) selectModel.value = 'gemini-3.8-flash';
+      updateAiModeBadge();
+      if (settingsPanel) settingsPanel.classList.add('hidden');
+      showToast('Configuração manual limpa.');
+    });
+  }
+
+  if (btnClearChat) {
+    btnClearChat.addEventListener('click', () => {
+      aiChatHistory = [
+        {
+          role: 'assistant',
+          text: 'Conversa limpa! Como posso ajudar com seu cabelo hoje?'
+        }
+      ];
+      localStorage.setItem(AI_CHAT_STORAGE, JSON.stringify(aiChatHistory));
+      renderAiMessages();
+    });
+  }
+
+  document.querySelectorAll('.ai-quick-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const prompt = chip.dataset.prompt;
+      if (prompt) handleAiUserMessage(prompt);
+    });
+  });
+
+  if (chatForm) {
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const msg = (chatInput ? chatInput.value : '').trim();
+      if (!msg) return;
+      if (chatInput) chatInput.value = '';
+      handleAiUserMessage(msg);
+    });
+  }
+}
+
+function updateAiModeBadge() {
+  const badge = document.getElementById('aiModeBadge');
+  if (!badge) return;
+  const cfg = getEffectiveAiConfig();
+  if (cfg.apiKey) {
+    badge.textContent = cfg.isDefaultPreset
+      ? `LLM Padrão Ativa (${cfg.model})`
+      : `LLM Conectada (${cfg.model})`;
+    badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/30 text-violet-200 border border-violet-400/40';
+  } else {
+    badge.textContent = 'Modo Offline Ativo';
+    badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+  }
+}
+
+function renderAiContextStrip() {
+  const strip = document.getElementById('aiContextStrip');
+  if (!strip) return;
+
+  const daysWash = appState.history.length > 0 ? getDaysSince(appState.history[0].date) : null;
+  const daysAnti = getDaysSince(appState.lastDermatitisDate);
+  const currentSchedule = SCHEDULE_TEMPLATES[appState.porosity] || SCHEDULE_TEMPLATES.alta;
+  const currentStep = currentSchedule[appState.currentStepIndex] || currentSchedule[0];
+  const nextType = appState.customNextStep ? appState.customNextStep.type : currentStep.type;
+
+  strip.innerHTML = `
+    <span class="px-2 py-0.5 rounded bg-white/10">Porosidade: <strong>${appState.porosity.toUpperCase()}</strong></span>
+    <span class="px-2 py-0.5 rounded bg-white/10">Próximo passo: <strong>${nextType}</strong></span>
+    <span class="px-2 py-0.5 rounded bg-white/10">Última lavagem: <strong>${daysWash === null ? 'Sem registro' : (daysWash === 0 ? 'Hoje' : `Há ${daysWash}d`)}</strong></span>
+    <span class="px-2 py-0.5 rounded bg-white/10">Último anticaspa: <strong>${daysAnti === null ? 'Sem registro' : (daysAnti === 0 ? 'Hoje' : `Há ${daysAnti}d`)}</strong></span>
+  `;
+}
+
+function renderAiMessages() {
+  const container = document.getElementById('aiChatMessages');
+  if (!container) return;
+
+  container.innerHTML = '';
+  aiChatHistory.forEach(msg => {
+    const isUser = msg.role === 'user';
+    const wrapper = document.createElement('div');
+    wrapper.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+
+    const bubble = document.createElement('div');
+    bubble.className = isUser
+      ? 'max-w-[85%] rounded-2xl rounded-tr-sm bg-violet-600 text-white px-4 py-2.5 text-xs sm:text-sm shadow-xs whitespace-pre-line leading-relaxed'
+      : 'max-w-[90%] rounded-2xl rounded-tl-sm bg-white border border-slate-200 text-slate-800 px-4 py-3 text-xs sm:text-sm shadow-xs whitespace-pre-line leading-relaxed';
+
+    bubble.textContent = msg.text;
+    wrapper.appendChild(bubble);
+    container.appendChild(wrapper);
+  });
+
+  container.scrollTop = container.scrollHeight;
+}
+
+function buildCapilarContextText() {
+  const daysWash = appState.history.length > 0 ? getDaysSince(appState.history[0].date) : null;
+  const daysAnti = getDaysSince(appState.lastDermatitisDate);
+  const lastRecon = appState.history.find(h => h.type === 'Reconstrução');
+  const daysRecon = lastRecon ? getDaysSince(lastRecon.date) : null;
+  const currentSchedule = SCHEDULE_TEMPLATES[appState.porosity] || SCHEDULE_TEMPLATES.alta;
+  const currentStep = currentSchedule[appState.currentStepIndex] || currentSchedule[0];
+  const nextType = appState.customNextStep ? appState.customNextStep.type : currentStep.type;
+
+  const recentLogs = appState.history.slice(0, 5).map(h =>
+    `- ${h.date}: ${h.type}${h.isDermatitis ? ' (com Anticaspa)' : ''}${h.isPrePoo ? ' (com Pré-Poo)' : ''}${h.isAcidifier ? ' (com Acidificante)' : ''} | Sensação: ${h.feeling || 'normal'}`
+  ).join('\n') || 'Nenhum registro ainda.';
+
+  const productsList = appState.products.map(p => `- ${p.name} (${p.category})`).join('\n');
+
+  return [
+    `Perfil capilar: Cabelo 2C/3A, fio fino, raiz mista/oleosa com dermatite seborreica.`,
+    `Porosidade atual: ${appState.porosity}.`,
+    `Próximo passo previsto no cronograma: ${nextType} (Passo ${appState.currentStepIndex + 1}/12).`,
+    `Dias desde a última lavagem: ${daysWash === null ? 'não registrado' : daysWash}.`,
+    `Dias desde o último shampoo anticaspa: ${daysAnti === null ? 'não registrado' : daysAnti}.`,
+    `Dias desde a última reconstrução: ${daysRecon === null ? 'não registrado' : daysRecon}.`,
+    `Histórico recente:\n${recentLogs}`,
+    `Produtos disponíveis no armário:\n${productsList}`
+  ].join('\n');
+}
+
+async function handleAiUserMessage(userText) {
+  aiChatHistory.push({ role: 'user', text: userText });
+  aiChatHistory.push({ role: 'assistant', text: 'Analisando seu histórico e montando a orientação...' });
+  renderAiMessages();
+
+  const cfg = getEffectiveAiConfig();
+  const apiKey = cfg.apiKey;
+  const model = cfg.model;
+
+  let replyText = '';
+  if (apiKey) {
+    try {
+      replyText = await callGeminiCapilarApi(apiKey, model, userText);
+    } catch (err) {
+      const offlineReply = generateOfflineCapilarAdvice(userText);
+      replyText = `⚠️ Não consegui conectar na API Gemini (${err.message}). Respondendo pelo Motor Offline:\n\n${offlineReply}`;
+    }
+  } else {
+    replyText = generateOfflineCapilarAdvice(userText);
+  }
+
+  aiChatHistory[aiChatHistory.length - 1] = { role: 'assistant', text: replyText };
+  // Limitar histórico salvo para manter leve
+  if (aiChatHistory.length > 30) {
+    aiChatHistory = aiChatHistory.slice(-30);
+  }
+  localStorage.setItem(AI_CHAT_STORAGE, JSON.stringify(aiChatHistory));
+  renderAiMessages();
+}
+
+async function callGeminiCapilarApi(apiKey, model, userText) {
+  const systemPrompt = `Você é um tricologista e consultor capilar prático do app CapilarFlow.
+O usuário tem cabelo 2C/3A, fio fino, com tendência a raiz oleosa e dermatite seborreica.
+Responda em português do Brasil, de forma direta, didática e prática.
+SEMPRE que recomendar o que fazer na lavagem de hoje, quebre explicitamente nas 5 janelas dizendo FAZER ou NÃO FAZER:
+1. Pré (Pré-Poo)
+2. Shampoo
+3. Máscara
+4. Condicionar / Acidificar
+5. Pós (Finalização)
+
+Contexto atual do usuário no app:
+${buildCapilarContextText()}`;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: 'user', parts: [{ text: userText }] }],
+      generationConfig: {
+        temperature: 0.5,
+        maxOutputTokens: 700
+      }
+    })
+  });
+
+  if (!response.ok) {
+    const errData = await response.json().catch(() => ({}));
+    const msg = errData?.error?.message || `HTTP ${response.status}`;
+    throw new Error(msg);
+  }
+
+  const data = await response.json();
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) throw new Error('Resposta vazia do modelo');
+  return text.trim();
+}
+
+function generateOfflineCapilarAdvice(userText) {
+  const q = userText.toLowerCase();
+  const currentSchedule = SCHEDULE_TEMPLATES[appState.porosity] || SCHEDULE_TEMPLATES.alta;
+  const currentStep = currentSchedule[appState.currentStepIndex] || currentSchedule[0];
+  const nextType = appState.customNextStep ? appState.customNextStep.type : currentStep.type;
+
+  // Extrair quantidade de dias se o usuário mencionou ("fiquei X dias sem lavar")
+  const daysMatch = q.match(/(\d+)\s*dias?/);
+  const mentionedDays = daysMatch ? parseInt(daysMatch[1], 10) : null;
+
+  if (q.includes('sem lavar') || mentionedDays !== null || q.includes('atras') || q.includes('pulei') || q.includes('academia') || q.includes('suor')) {
+    const dias = mentionedDays || (appState.history.length > 0 ? getDaysSince(appState.history[0].date) : 4);
+    const precisaAnticaspa = dias >= 3 || q.includes('academia') || q.includes('suor');
+    const maskName = nextType === 'Nutrição'
+      ? 'Wella Oil Reflections Reboost (Nutrição)'
+      : (nextType === 'Reconstrução' ? "L'Oréal Gold Quinoa (Reconstrução)" : 'Wella Elements Renewing (Hidratação)');
+
+    return [
+      `Se você ficou ${dias} dia(s) sem lavar, NÃO precisa recomeçar o cronograma do zero — basta retomar do ponto atual (${nextType}), priorizando a limpeza da raiz para evitar crise de dermatite.`,
+      '',
+      '📋 O que fazer HOJE em cada janela:',
+      `1. Pré: ${precisaAnticaspa ? 'FAZER — 4 a 6 gotas de Óleo de Uva Farmax nas pontas secas 15 min antes (obrigatório para proteger do shampoo).' : 'OPCIONAL — 4 gotas de Óleo de Uva Farmax se as pontas estiverem secas.'}`,
+      `2. Shampoo: ${precisaAnticaspa ? 'FAZER (Anticaspa) — Dercos DS ou Cetoconazol SÓ na raiz por 3 min no timer para remover sebo acumulado.' : 'FAZER (Suave) — Shampoo equilibrado SÓ na raiz.'}`,
+      `3. Máscara: FAZER — ${maskName}, 1 espátula rasa a 3 dedos da raiz por 3–5 min. Enxágue 100%.`,
+      `4. Condicionar: NÃO FAZER condicionador comum (pesa no fio fino). ${dias >= 5 ? 'Opcional: K.Pro Acidificante por 3 min se sentir o fio poroso.' : ''}`.trim(),
+      '5. Pós: FAZER — Toalha de microfibra + meia moeda de Lowell Bioplastia + 1 gota de Wella Oil Light. Seque bem a raiz antes de dormir.'
+    ].join('\n');
+  }
+
+  if (q.includes('coç') || q.includes('dermatite') || q.includes('caspa') || q.includes('oleos')) {
+    return [
+      '🚨 Protocolo de Resgate para Raiz Oleosa / Coceira:',
+      '1. Pré: FAZER — 5 gotas de Óleo de Uva Farmax só nas pontas (protege do anticaspa).',
+      '2. Shampoo: FAZER (Anticaspa) — Dercos DS / Cetoconazol SÓ no couro cabeludo, pausa de 3 a 5 min no timer.',
+      '3. Máscara: FAZER (Leve) — Wella Elements Renewing só do meio às pontas (3 dedos longe da raiz!).',
+      '4. Condicionar: NÃO FAZER — evita qualquer resíduo perto da raiz.',
+      '5. Pós: FAZER — Lowell Bioplastia só nas pontas e SECAR 100% a raiz (nunca dormir úmido).'
+    ].join('\n');
+  }
+
+  if (q.includes('rígid') || q.includes('rigido') || q.includes('duro') || q.includes('áspero') || q.includes('aspero')) {
+    return [
+      '💧 Fio rígido ou duro costuma ser sinal de excesso de proteína/queratina ou falta de água:',
+      '1. Pré: FAZER — 4 gotas de Óleo de Uva Farmax nas pontas.',
+      '2. Shampoo: FAZER (Suave) — Só na raiz.',
+      '3. Máscara: FAZER (Hidratação Pura) — Wella Elements Renewing por 5 min (NÃO faça Reconstrução hoje!).',
+      '4. Condicionar: NÃO FAZER — Wella Elements já amacia sem criar acúmulo.',
+      '5. Pós: FAZER — Lowell Bioplastia + 1 gota de Oil Light e touca de cetim à noite.'
+    ].join('\n');
+  }
+
+  if (q.includes('pesad') || q.includes('murcho') || q.includes('oleoso no comprimento')) {
+    return [
+      '🪶 Cabelo pesado/murcho no fio 2C/3A indica excesso de óleo ou condicionador:',
+      '1. Pré: NÃO FAZER hoje.',
+      '2. Shampoo: FAZER — Limpeza eficiente só na raiz (Dercos ou shampoo transparente).',
+      '3. Máscara: NÃO FAZER máscara pesada (se precisar, use só 1/2 espátula de Wella Elements por 2 min).',
+      '4. Condicionar: FAZER ACIDIFICANTE — K.Pro pH Balancer por 3 min para fechar cutículas sem adicionar óleo (NÃO use condicionador).',
+      '5. Pós: FAZER (Mínimo) — Apenas meia moeda de Lowell Bioplastia. Pule o óleo finalizador hoje.'
+    ].join('\n');
+  }
+
+  if (q.includes('acidificante') || q.includes('k.pro') || q.includes('condicionador')) {
+    return [
+      '🧪 Regra do Acidificante K.Pro vs Condicionador no Fio Fino:',
+      '• Condicionador comum: NÃO precisa usar nos dias de máscara (Wella/L\'Oréal já condicionam). Use apenas em "Lavagem Simples" sem máscara.',
+      '• Acidificante K.Pro (pH 2.2): Use 1x por semana (ou após Reconstrução / quando o fio estiver poroso), logo após enxaguar a máscara, por 3 min. Ele substitui 100% o condicionador e sela o brilho.'
+    ].join('\n');
+  }
+
+  return [
+    `Com base no seu estado atual (Porosidade ${appState.porosity.toUpperCase()}, próximo cuidado: ${nextType}):`,
+    '1. Pré: FAZER 4–6 gotas de Óleo de Uva Farmax nas pontas se for usar Shampoo Anticaspa.',
+    '2. Shampoo: FAZER só na raiz (Dercos/Cetoconazol 3 min se passaram 3+ dias, senão shampoo suave).',
+    `3. Máscara: FAZER ${nextType} a 3 dedos da raiz por 3–5 min após tirar o excesso de água com microfibra.`,
+    '4. Condicionar: NÃO FAZER condicionador comum (use K.Pro Acidificante por 3 min se for seu dia semanal de selagem).',
+    '5. Pós: FAZER Lowell Bioplastia + 1 gota de Wella Oil Light. Seque a raiz antes de dormir.',
+    '\n💡 Dica: Se quiser respostas livres para qualquer caso específico, você pode colar uma chave gratuita do Google Gemini no botão "Configurar LLM (Gemini)" acima.'
+  ].join('\n');
+}
+
+// ============================================================================
+// DEFINIR POSIÇÃO ATUAL DO CICLO (PARA REINSTALAÇÃO / CICLO EM ANDAMENTO)
+// ============================================================================
+
+function formatIsoDateDaysAgo(daysAgo) {
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function initSetCyclePosition() {
+  const modal = document.getElementById('modalSetCyclePosition');
+  const btnOpen1 = document.getElementById('btnOpenSetCycle');
+  const btnOpen2 = document.getElementById('btnOpenSetCycle2');
+  const btnSave = document.getElementById('btnSaveCyclePosition');
+  const selectStep = document.getElementById('selectCycleStepIndex');
+  const selectLastWash = document.getElementById('selectLastWashDaysAgo');
+  const selectLastAnti = document.getElementById('selectLastAnticaspaDaysAgo');
+
+  function openModal() {
+    if (!modal || !selectStep) return;
+    const schedule = SCHEDULE_TEMPLATES[appState.porosity] || SCHEDULE_TEMPLATES.alta;
+    selectStep.innerHTML = '';
+    schedule.forEach((step, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = `Semana ${step.week} • Lavagem ${step.step} — ${step.type}`;
+      if (idx === appState.currentStepIndex) opt.selected = true;
+      selectStep.appendChild(opt);
+    });
+    if (selectLastWash) selectLastWash.value = 'keep';
+    if (selectLastAnti) selectLastAnti.value = 'keep';
+    modal.classList.remove('hidden');
+    lucide.createIcons();
+  }
+
+  if (btnOpen1) btnOpen1.addEventListener('click', openModal);
+  if (btnOpen2) btnOpen2.addEventListener('click', openModal);
+
+  document.querySelectorAll('.btnCloseSetCycleModal').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (modal) modal.classList.add('hidden');
+    });
+  });
+
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.add('hidden');
+    });
+  }
+
+  if (btnSave) {
+    btnSave.addEventListener('click', () => {
+      const newIdx = parseInt(selectStep ? selectStep.value : '0', 10);
+      if (!isNaN(newIdx) && newIdx >= 0 && newIdx < 12) {
+        appState.currentStepIndex = newIdx;
+        appState.customNextStep = null;
+      }
+
+      const lastWashVal = selectLastWash ? selectLastWash.value : 'keep';
+      if (lastWashVal !== 'keep') {
+        const daysAgo = parseInt(lastWashVal, 10);
+        const dateStr = formatIsoDateDaysAgo(daysAgo);
+        const schedule = SCHEDULE_TEMPLATES[appState.porosity] || SCHEDULE_TEMPLATES.alta;
+        const prevIdx = Math.max(0, appState.currentStepIndex - 1);
+        const prevStep = schedule[prevIdx] || schedule[0];
+
+        // Remove marcador anterior de sincronização para não duplicar
+        appState.history = appState.history.filter(h => h.id !== 'sync_initial_wash');
+        appState.history.unshift({
+          id: 'sync_initial_wash',
+          date: dateStr,
+          time: '12:00',
+          type: prevStep.type,
+          products: 'Sincronização de ciclo em andamento',
+          notes: 'Registro criado ao informar posição atual do ciclo.',
+          feeling: 'normal',
+          isDermatitis: false,
+          isPrePoo: false,
+          isAcidifier: false
+        });
+        appState.history.sort((a, b) => new Date(b.date + 'T' + (b.time || '12:00')) - new Date(a.date + 'T' + (a.time || '12:00')));
+      }
+
+      const lastAntiVal = selectLastAnti ? selectLastAnti.value : 'keep';
+      if (lastAntiVal !== 'keep') {
+        const antiDays = parseInt(lastAntiVal, 10);
+        appState.lastDermatitisDate = `${formatIsoDateDaysAgo(antiDays)}T12:00:00`;
+      }
+
+      dailyViewModeOverride = null;
+      dailyAnticaspaOverride = null;
+      dailyAcidifierOverride = null;
+
+      saveState();
+      renderDashboard();
+      renderHistory();
+      if (modal) modal.classList.add('hidden');
+      showToast('Posição do ciclo atualizada! O roteiro de hoje já foi ajustado.');
+    });
+  }
+}

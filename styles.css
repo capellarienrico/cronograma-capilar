@@ -1,5 +1,14 @@
 /* CapilarFlow Custom Styles */
 
+/* Mobile Safe Areas (Notch / Status Bar / Navigation Bar) */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* Custom scrollbar */
 .scrollbar-none::-webkit-scrollbar {
   display: none;

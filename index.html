@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Meu Cronograma Capilar & Scalp Care</title>
   
   <!-- PWA Manifest & Meta Tags -->
@@ -50,69 +50,76 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans selection:bg-brand-500 selection:text-white">
 
-  <!-- Header -->
-  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center">
-          <i data-lucide="sparkles" class="w-5 h-5"></i>
+  <!-- Top Sticky Bar (Header + Nav Tabs with Mobile Safe Area) -->
+  <div class="sticky top-0 z-40 bg-white/95 backdrop-blur-md safe-top shadow-2xs">
+    <!-- Header -->
+    <header class="border-b border-slate-200">
+      <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg leading-tight text-slate-900">CapilarFlow</h1>
+            <p class="text-xs text-slate-500 flex items-center gap-1">
+              <span>2C / 3A • Fio Fino</span>
+              <span class="inline-block w-1 h-1 rounded-full bg-teal-500"></span>
+              <span class="text-teal-700 font-medium">Scalp Care</span>
+            </p>
+          </div>
         </div>
-        <div>
-          <h1 class="font-bold text-lg leading-tight text-slate-900">CapilarFlow</h1>
-          <p class="text-xs text-slate-500 flex items-center gap-1">
-            <span>2C / 3A • Fio Fino</span>
-            <span class="inline-block w-1 h-1 rounded-full bg-teal-500"></span>
-            <span class="text-teal-700 font-medium">Scalp Care</span>
-          </p>
+
+        <!-- Action buttons in header -->
+        <div class="flex items-center gap-2">
+          <a href="releases.html" class="text-xs text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-2 rounded-lg font-medium transition flex items-center gap-1.5" title="Ver Releases & Novidades">
+            <i data-lucide="tag" class="w-3.5 h-3.5 text-slate-500"></i>
+            <span class="hidden md:inline">Releases</span>
+            <span class="px-1 py-0.2 rounded text-[10px] font-bold bg-brand-100 text-brand-700">v1.6</span>
+          </a>
+          <button id="btnInstallPwa" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Instalar App</span>
+          </button>
+          <button id="btnQuickLog" class="bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition shadow-sm">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Registrar Cuidado</span>
+          </button>
         </div>
       </div>
+    </header>
 
-      <!-- Action buttons in header -->
-      <div class="flex items-center gap-2">
-        <a href="releases.html" class="text-xs text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-2 rounded-lg font-medium transition flex items-center gap-1.5" title="Ver Releases & Novidades">
-          <i data-lucide="tag" class="w-3.5 h-3.5 text-slate-500"></i>
-          <span class="hidden md:inline">Releases</span>
-          <span class="px-1 py-0.2 rounded text-[10px] font-bold bg-brand-100 text-brand-700">v1.5</span>
-        </a>
-        <button id="btnInstallPwa" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
-          <i data-lucide="download" class="w-4 h-4"></i>
-          <span>Instalar App</span>
+    <!-- Main Navigation Tabs -->
+    <div class="bg-white border-b border-slate-200">
+      <div class="max-w-5xl mx-auto px-4 flex gap-1 overflow-x-auto scrollbar-none py-1">
+        <button class="nav-tab active" data-tab="tab-dashboard">
+          <i data-lucide="calendar" class="w-4 h-4"></i>
+          <span>Cronograma & Hoje</span>
         </button>
-        <button id="btnQuickLog" class="bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition shadow-sm">
-          <i data-lucide="plus-circle" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Registrar Cuidado</span>
+        <button class="nav-tab" data-tab="tab-ia">
+          <i data-lucide="bot" class="w-4 h-4 text-violet-600"></i>
+          <span>Consultor IA</span>
+        </button>
+        <button class="nav-tab" data-tab="tab-dermatite">
+          <i data-lucide="shield-alert" class="w-4 h-4 text-teal-600"></i>
+          <span>Dermatite & Cuidados</span>
+        </button>
+        <button class="nav-tab" data-tab="tab-porosidade">
+          <i data-lucide="droplets" class="w-4 h-4 text-sky-500"></i>
+          <span>Teste de Porosidade</span>
+        </button>
+        <button class="nav-tab" data-tab="tab-guia-produtos">
+          <i data-lucide="shopping-bag" class="w-4 h-4 text-emerald-600"></i>
+          <span>Como Escolher Produtos</span>
+        </button>
+        <button class="nav-tab" data-tab="tab-produtos">
+          <i data-lucide="package" class="w-4 h-4"></i>
+          <span>Meu Armário</span>
+        </button>
+        <button class="nav-tab" data-tab="tab-historico">
+          <i data-lucide="history" class="w-4 h-4"></i>
+          <span>Histórico</span>
         </button>
       </div>
-    </div>
-  </header>
-
-  <!-- Main Navigation Tabs -->
-  <div class="bg-white border-b border-slate-200 sticky top-16 z-30 shadow-xs">
-    <div class="max-w-5xl mx-auto px-4 flex gap-1 overflow-x-auto scrollbar-none py-1">
-      <button class="nav-tab active" data-tab="tab-dashboard">
-        <i data-lucide="calendar" class="w-4 h-4"></i>
-        <span>Cronograma & Hoje</span>
-      </button>
-      <button class="nav-tab" data-tab="tab-dermatite">
-        <i data-lucide="shield-alert" class="w-4 h-4 text-teal-600"></i>
-        <span>Dermatite & Cuidados</span>
-      </button>
-      <button class="nav-tab" data-tab="tab-porosidade">
-        <i data-lucide="droplets" class="w-4 h-4 text-sky-500"></i>
-        <span>Teste de Porosidade</span>
-      </button>
-      <button class="nav-tab" data-tab="tab-guia-produtos">
-        <i data-lucide="shopping-bag" class="w-4 h-4 text-emerald-600"></i>
-        <span>Como Escolher Produtos</span>
-      </button>
-      <button class="nav-tab" data-tab="tab-produtos">
-        <i data-lucide="package" class="w-4 h-4"></i>
-        <span>Meu Armário</span>
-      </button>
-      <button class="nav-tab" data-tab="tab-historico">
-        <i data-lucide="history" class="w-4 h-4"></i>
-        <span>Histórico</span>
-      </button>
     </div>
   </div>
 
@@ -150,21 +157,6 @@
                 <span>Ordem de Aplicação no Banho</span>
               </button>
             </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row gap-3">
-            <button id="btnMarkDoneNow" class="bg-brand-600 hover:bg-brand-500 text-white px-5 py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition">
-              <i data-lucide="check" class="w-5 h-5"></i>
-              Marcar como Feito Hoje
-            </button>
-            <button id="btnOpenDynamicCycle" class="bg-teal-600 hover:bg-teal-500 text-white px-4 py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition" title="Decidir próximo passo dinâmico baseado no que você fez">
-              <i data-lucide="git-branch" class="w-4 h-4"></i>
-              <span>Qual o Próximo Passo?</span>
-            </button>
-            <button id="btnCustomWash" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-4 py-3 rounded-xl font-medium flex items-center justify-center gap-2 transition">
-              <i data-lucide="sliders" class="w-4 h-4"></i>
-              Outro Cuidado
-            </button>
           </div>
         </div>
 
@@ -213,6 +205,103 @@
         </div>
       </div>
 
+      <!-- Roteiro Didático do Dia (5 Janelas: Pré / Shampoo / Máscara / Condicionar / Pós) -->
+      <div id="dailyRoutineCard" class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="list-checks" class="w-5 h-5 text-brand-600"></i>
+                O Que Fazer Hoje — Passo a Passo
+              </h3>
+              <span id="dailyRoutineModeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                Dia de Lavagem
+              </span>
+            </div>
+            <p id="dailyRoutineSubtitle" class="text-xs text-slate-500 mt-0.5">
+              Ordem exata no banho para o cuidado de hoje, dizendo o que fazer e o que NÃO fazer.
+            </p>
+          </div>
+
+          <!-- Controles rápidos do dia -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+              <button type="button" id="btnDayModeWash" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition">
+                Vou Lavar Hoje
+              </button>
+              <button type="button" id="btnDayModeRest" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+                Dia Sem Lavagem
+              </button>
+            </div>
+            <label id="wrapToggleAnticaspa" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-teal-200 bg-teal-50/60 text-xs font-medium text-teal-900 cursor-pointer select-none">
+              <input type="checkbox" id="chkDailyAnticaspa" class="rounded text-teal-600 focus:ring-teal-500">
+              <span>Shampoo Anticaspa</span>
+            </label>
+            <label id="wrapToggleAcidifier" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50/60 text-xs font-medium text-rose-900 cursor-pointer select-none">
+              <input type="checkbox" id="chkDailyAcidifier" class="rounded text-rose-600 focus:ring-rose-500">
+              <span>Acidificante K.Pro</span>
+            </label>
+            <button type="button" id="btnOpenDynamicCycle" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition" title="Recalcular próximo passo baseado em como o fio está">
+              <i data-lucide="git-branch" class="w-3.5 h-3.5 text-teal-600"></i>
+              <span>Recalcular Etapa</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Veredicto Claro: Devo lavar o cabelo hoje? -->
+        <div id="dailyWashVerdictBanner" class="rounded-xl p-3.5 sm:p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emerald-50 border-emerald-200">
+          <div class="flex items-start gap-3">
+            <div id="dailyWashVerdictIcon" class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="droplets" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div id="dailyWashVerdictTitle" class="text-sm sm:text-base font-bold text-emerald-950">
+                SIM, hoje é dia de lavar o cabelo
+              </div>
+              <p id="dailyWashVerdictReason" class="text-xs text-emerald-800 mt-0.5">
+                Marque abaixo quais etapas você realmente fez no banho e clique em salvar.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Janelas (com checkbox "Fiz esta etapa") -->
+        <div id="dailyWindowsGrid" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <!-- Renderizado dinamicamente por renderDailyRoutine() em app.js -->
+        </div>
+
+        <!-- Barra de Registro Rápido das Etapas Feitas -->
+        <div id="dailyCheckinBar" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-semibold text-slate-700">Como ficou o cabelo?</span>
+            <select id="selectDailyFeeling" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:border-brand-500">
+              <option value="normal">Normal / Macio</option>
+              <option value="ressecado">Ressecado / Áspero</option>
+              <option value="pesado">Pesado / Murcho</option>
+              <option value="rigido">Rígido / Duro</option>
+              <option value="poroso">Poroso / Com Frizz</option>
+              <option value="dermatite">Raiz Coçando / Oleosa</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnEditCustomToday" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition shrink-0">
+              <i data-lucide="edit-3" class="w-3.5 h-3.5 text-slate-500"></i>
+              <span>Editar / Fiz Diferente</span>
+            </button>
+            <button type="button" id="btnSaveDailyChecklist" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition shadow-xs shrink-0">
+              <i data-lucide="check-square" class="w-4 h-4"></i>
+              <span id="btnSaveDailyChecklistText">Registrar Etapas Feitas Hoje</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Alerta didático de intervalo / último cuidado -->
+        <div id="dailyRoutineAlert" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-start gap-2.5">
+          <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+          <div id="dailyRoutineAlertText"></div>
+        </div>
+      </div>
+
       <!-- Card Destaque: Novo Kit Profissional Shopee Adquirido -->
       <div class="bg-gradient-to-r from-emerald-900/90 via-teal-900/90 to-slate-900/90 text-white p-5 rounded-2xl border border-emerald-500/30 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-start gap-3.5">
@@ -249,7 +338,7 @@
               Personalizado para cabelo 2C/3A fino + raiz mista. Tratamentos com máscara 3x por semana.
             </p>
           </div>
-          <div class="flex items-center gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-sky-50 text-sky-700 border border-sky-200">
               <span class="w-2 h-2 rounded-full bg-sky-500"></span> H: Hidratação
             </span>
@@ -259,6 +348,12 @@
             <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-purple-50 text-purple-700 border border-purple-200">
               <span class="w-2 h-2 rounded-full bg-purple-500"></span> R: Reconstrução
             </span>
+            <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-slate-100 text-slate-600 border border-slate-200">
+              <span class="w-2 h-2 rounded-full bg-slate-400"></span> Dia Sem Lavagem (Day After)
+            </span>
+            <button type="button" id="btnOpenSetCycle2" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 font-semibold transition">
+              <i data-lucide="map-pin" class="w-3 h-3"></i> Definir Onde Estou
+            </button>
           </div>
         </div>
 
@@ -274,6 +369,115 @@
             Nos dias livres entre esses 12 passos, você pode fazer uma <em>Lavagem Simples / Manutenção</em> (apenas shampoo suave na raiz + condicionador rápido nas pontas) ou usar o shampoo anticaspa com pré-poo. Você pode registrar qualquer lavagem a qualquer momento!
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB: CONSULTOR IA ================= -->
+    <section id="tab-ia" class="tab-pane space-y-5">
+      <div class="bg-gradient-to-r from-violet-900 via-slate-900 to-slate-900 text-white rounded-2xl p-5 sm:p-6 border border-violet-500/30 shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-violet-500/20 border border-violet-400/30 text-violet-300 flex items-center justify-center shrink-0">
+              <i data-lucide="bot" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-lg sm:text-xl font-bold">Consultor Capilar IA</h2>
+                <span id="aiModeBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                  Modo Offline Ativo
+                </span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1 max-w-2xl">
+                Tire dúvidas reais do dia a dia (ex: <em>"fiquei 5 dias sem lavar o cabelo, como continuo?"</em>). Ele lê automaticamente seu histórico, porosidade e produtos do armário.
+              </p>
+            </div>
+          </div>
+          <button type="button" id="btnToggleAiSettings" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition shrink-0 w-fit">
+            <i data-lucide="key" class="w-3.5 h-3.5 text-violet-300"></i>
+            <span>Configurar LLM (Gemini)</span>
+          </button>
+        </div>
+
+        <!-- Contexto lido automaticamente -->
+        <div id="aiContextStrip" class="mt-4 pt-3 border-t border-white/10 flex flex-wrap gap-2 text-[11px] text-slate-300">
+          <!-- Preenchido via JS -->
+        </div>
+
+        <!-- Painel de Configuração da API Key (colapsável) -->
+        <div id="aiSettingsPanel" class="hidden mt-4 p-4 rounded-xl bg-slate-950/70 border border-violet-500/30 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-violet-400"></i>
+                Conectar LLM Real (Google Gemini - Gratuito)
+              </h4>
+              <p class="text-[11px] text-slate-400 mt-0.5">
+                Sua chave fica salva apenas no seu navegador/celular (<code>localStorage</code>). Sem chave, o app usa o <strong>Motor Offline Inteligente</strong> integrado.
+              </p>
+            </div>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] text-violet-300 hover:text-violet-200 underline shrink-0">
+              Gerar chave grátis
+            </a>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="password" id="inputGeminiApiKey" placeholder="Cole sua Gemini API Key (AIza...)" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-400">
+            <select id="selectGeminiModel" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-violet-400">
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Recomendado)</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            </select>
+            <button type="button" id="btnSaveAiKey" class="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition">
+              Salvar
+            </button>
+            <button type="button" id="btnClearAiKey" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">
+              Usar Offline
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Perguntas Rápidas -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
+            Perguntas Rápidas (clique para enviar):
+          </span>
+          <button type="button" id="btnClearAiChat" class="text-[11px] text-slate-400 hover:text-rose-600 transition flex items-center gap-1">
+            <i data-lucide="trash-2" class="w-3 h-3"></i> Limpar conversa
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="ai-quick-chip text-xs px-3 py-1.5 rounded-full bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 font-medium transition" data-prompt="Fiquei 5 dias sem lavar o cabelo, como continuo meu cronograma hoje?">
+            Fiquei 5 dias sem lavar, como continuo?
+          </button>
+          <button type="button" class="ai-quick-chip text-xs px-3 py-1.5 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-medium transition" data-prompt="Minha raiz está oleosa e coçando (dermatite), o que faço hoje em cada janela?">
+            Raiz coçando / oleosa hoje
+          </button>
+          <button type="button" class="ai-quick-chip text-xs px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium transition" data-prompt="Meu cabelo ficou rígido e áspero depois da última lavagem, o que faço?">
+            Cabelo ficou rígido / duro
+          </button>
+          <button type="button" class="ai-quick-chip text-xs px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-medium transition" data-prompt="Meu cabelo ficou pesado e murcho, sem definição. Como corrigir?">
+            Cabelo ficou pesado / murcho
+          </button>
+          <button type="button" class="ai-quick-chip text-xs px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-medium transition" data-prompt="Quando devo usar o acidificante K.Pro e preciso usar condicionador?">
+            Acidificante K.Pro vs Condicionador
+          </button>
+        </div>
+      </div>
+
+      <!-- Área do Chat -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+        <div id="aiChatMessages" class="p-4 sm:p-5 space-y-4 max-h-[460px] min-h-[280px] overflow-y-auto bg-slate-50/50">
+          <!-- Mensagens renderizadas via JS -->
+        </div>
+
+        <form id="aiChatForm" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2">
+          <input type="text" id="aiChatInput" placeholder="Ex: Fiquei 4 dias sem lavar e treinei na academia, o que faço hoje?" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500" autocomplete="off">
+          <button type="submit" id="btnSendAiChat" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold flex items-center gap-1.5 transition shrink-0">
+            <span>Enviar</span>
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
       </div>
     </section>
 
@@ -1316,6 +1520,67 @@
     </div>
   </div>
 
+  <!-- Modal: Definir Posição Atual do Ciclo -->
+  <div id="modalSetCyclePosition" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="map-pin" class="w-5 h-5 text-brand-600"></i>
+            Indicar Momento Atual do Ciclo
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Reinstalou o app ou já começou? Marque exatamente em que etapa você está para continuar sem perder o ritmo.
+          </p>
+        </div>
+        <button type="button" class="btnCloseSetCycleModal text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div>
+          <label class="block font-bold text-slate-800 mb-1.5">1. Qual será sua PRÓXIMA lavagem de tratamento?</label>
+          <select id="selectCycleStepIndex" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+            <!-- Preenchido via JS conforme porosidade -->
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-800 mb-1.5">2. Quando foi a última vez que você lavou o cabelo?</label>
+          <select id="selectLastWashDaysAgo" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+            <option value="keep">Manter meu registro atual</option>
+            <option value="0">Hoje (então amanhã será Dia Sem Lavagem)</option>
+            <option value="1">Ontem (então HOJE é Dia Sem Lavagem / Day After)</option>
+            <option value="2">Há 2 dias (então HOJE é Dia de Lavar!)</option>
+            <option value="3">Há 3 dias ou mais (então HOJE é Dia de Lavar!)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-800 mb-1.5">3. Quando usou o Shampoo Anticaspa pela última vez?</label>
+          <select id="selectLastAnticaspaDaysAgo" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+            <option value="keep">Manter meu registro atual</option>
+            <option value="0">Hoje</option>
+            <option value="1">Ontem</option>
+            <option value="2">Há 2 dias</option>
+            <option value="3">Há 3+ dias (usar Anticaspa na próxima lavagem)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+        <button type="button" class="btnCloseSetCycleModal px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          Cancelar
+        </button>
+        <button type="button" id="btnSaveCyclePosition" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="check" class="w-4 h-4"></i>
+          Salvar Posição do Ciclo
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Notification Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none text-xs">
     <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
@@ -1335,6 +1600,7 @@
     </div>
   </footer>
 
+  <script src="config.local.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

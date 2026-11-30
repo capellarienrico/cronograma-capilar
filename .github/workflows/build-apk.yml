@@ -33,6 +33,18 @@ jobs:
       - name: Install Dependencies
         run: npm install
 
+      - name: Inject Default LLM Config (if secret set)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+        run: |
+          KEY="${GEMINI_API_KEY:-$GEMINI_KEY}"
+          if [ -n "$KEY" ]; then
+            printf 'window.CAPILARFLOW_AI_CONFIG = { geminiApiKey: %s, geminiModel: "gemini-3.8-flash" };\n' "$(node -e 'console.log(JSON.stringify(process.env.GEMINI_API_KEY || process.env.GEMINI_KEY))')" > config.local.js
+          else
+            echo 'window.CAPILARFLOW_AI_CONFIG = {};' > config.local.js
+          fi
+
       - name: Build Web Assets & Sync Capacitor
         run: |
           npm run build
