@@ -1,5 +1,5 @@
 // Service Worker para CapilarFlow (PWA Offline - Network First para assets locais)
-const CACHE_NAME = 'capilarflow-cache-v1.10';
+const CACHE_NAME = 'capilarflow-cache-v1.11';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

@@ -2724,6 +2724,7 @@ function buildCapilarContextText() {
 async function handleAiUserMessage(userText) {
   aiChatHistory.push({ role: 'user', text: userText });
   aiChatHistory.push({ role: 'assistant', text: 'Analisando seu histórico e montando a orientação...' });
+  const pendingIndex = aiChatHistory.length - 1;
   renderAiMessages();
 
   const cfg = getEffectiveAiConfig();
@@ -2736,13 +2737,14 @@ async function handleAiUserMessage(userText) {
       replyText = await callGeminiCapilarApi(apiKey, model, userText);
     } catch (err) {
       const offlineReply = generateOfflineCapilarAdvice(userText);
-      replyText = `⚠️ Não consegui conectar na API Gemini (${err.message}). Respondendo pelo Motor Offline:\n\n${offlineReply}`;
+      const errMsg = err?.name === 'AbortError' ? 'Tempo limite esgotado (20s)' : (err?.message || 'Erro de rede');
+      replyText = `⚠️ Não consegui conectar na API Gemini (${errMsg}). Respondendo pelo Motor Offline:\n\n${offlineReply}`;
     }
   } else {
     replyText = generateOfflineCapilarAdvice(userText);
   }
 
-  aiChatHistory[aiChatHistory.length - 1] = { role: 'assistant', text: replyText };
+  aiChatHistory[pendingIndex] = { role: 'assistant', text: replyText };
   // Limitar histórico salvo para manter leve
   if (aiChatHistory.length > 30) {
     aiChatHistory = aiChatHistory.slice(-30);
@@ -2766,19 +2768,29 @@ Contexto atual do usuário no app:
 ${buildCapilarContextText()}`;
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const payload = {
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    contents: [{ role: 'user', parts: [{ text: userText }] }],
+    generationConfig: {
+      temperature: 0.5,
+      maxOutputTokens: 700
+    }
+  };
 
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ role: 'user', parts: [{ text: userText }] }],
-      generationConfig: {
-        temperature: 0.5,
-        maxOutputTokens: 700
-      }
-    })
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+  let response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
 
   if (!response.ok) {
     const errData = await response.json().catch(() => ({}));

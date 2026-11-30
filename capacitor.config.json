@@ -8,5 +8,10 @@
   "android": {
     "backgroundColor": "#bf3b54",
     "allowMixedContent": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
   }
 }
